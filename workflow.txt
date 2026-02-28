@@ -1,0 +1,61 @@
+EDGEWALK E-COMMERCE WEBSITE WORKFLOW
+TECH STACK: Next.js, Node.js/Express, MySQL, Prisma ORM
+ENVIRONMENT: Ubuntu (WSL)
+
+PHASE 1: ENVIRONMENT AND REPOSITORY SETUP
+
+1. Open your Ubuntu WSL terminal.
+2. Verify Node.js and npm are installed (node -v, npm -v).
+3. Install MySQL Server directly inside Ubuntu to avoid WSL-to-Windows connection issues.
+4. Start the MySQL service and secure the installation.
+5. Create a new directory named edgewalk-project and initialize a Git repository.
+6. Create two main folders inside: edgewalk-frontend and edgewalk-backend.
+
+PHASE 2: PROJECT INITIALIZATION AND PRISMA SETUP
+
+1. In the backend folder, initialize a Node.js project (npm init -y) and install Express.
+2. Install Prisma CLI as a development dependency and initialize it (npx prisma init).
+3. In the frontend folder, initialize the Next.js application with Tailwind CSS.
+4. Update the .env file in your backend to include your local MySQL database connection string.
+
+PHASE 3: DATABASE SCHEMA DESIGN
+
+1. Open the schema.prisma file in your backend folder.
+2. Define the Product model (id, name, description, price, type, sizes, colors, image_url, stock_count).
+3. Define the User model for customers (id, name, phone_number, location).
+4. Define the Order model (id, user_id, total_amount, status, created_at).
+5. Run the Prisma migration (npx prisma migrate dev) to create these tables in your MySQL database.
+6. Create a seed script to insert sample shoes into the database so you have data to display.
+
+PHASE 4: BACKEND API DEVELOPMENT
+
+1. Create an Express server file (server.js or app.js).
+2. Instantiate the Prisma Client to interact with your database.
+3. Build the Product Routes: Create endpoints to fetch all shoes, fetch by category (sneakers vs formal), and fetch a single shoe by ID.
+4. Build the Order Routes: Create an endpoint to receive checkout data and save a new order to the database.
+5. Test all endpoints locally using a tool like Postman or Thunder Client in VS Code.
+
+PHASE 5: FRONTEND DEVELOPMENT AND UI
+
+1. Set up the global brand colors and fonts (using Edgewalk's existing identity) in the Tailwind config file.
+2. Build reusable UI components: Navbar, Footer, Product Card, and Cart Drawer.
+3. Build the Homepage: Add a hero section and display a grid of featured shoes by fetching data from your Node.js API.
+4. Build the Catalog Page: Add filtering options for sneakers and formal shoes.
+5. Build the Product Details Page: Show dynamic images, price, size selector, and an Add to Cart button.
+
+PHASE 6: CART, CHECKOUT, AND WHATSAPP INTEGRATION
+
+1. Implement global state management (like React Context or Zustand) to handle the shopping cart data across different pages.
+2. Build the Checkout Page: Create a form to collect the customer's name, delivery address, and phone number.
+3. Wire up the WhatsApp Button: Write a function that formats the cart items and customer details into a clean text string.
+4. On checkout submit, first send a POST request to your backend to save the order in MySQL.
+5. Immediately after saving, redirect the user to the WhatsApp API link (wa.me) with the formatted order string to complete the transaction with the business owner.
+
+PHASE 7: TESTING AND DEPLOYMENT
+
+1. Test the entire flow on a mobile viewport in your browser to ensure the UI is responsive.
+2. Push all final code to GitHub.
+3. Deploy the MySQL database to a cloud provider.
+4. Deploy the Node.js backend to a service like Render and update the environment variables.
+5. Deploy the Next.js frontend to Vercel and link it to your live backend URL.
+6. Prepare the live demo link for your project pitch.
