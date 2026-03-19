@@ -68,9 +68,6 @@ export default function Footer() {
 
                 {/* Bottom Bar */}
                 <div className="pt-8 border-t border-edge-base/50 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p className="text-[10px] font-bold text-edge-charcoal/50 uppercase tracking-widest">
-                        © 2026 EDGEWALK. All Rights Reserved.
-                    </p>
                     <div className="flex items-center gap-6 text-edge-secondary">
                         <Link href="mailto:edgewalk24@gmail.com" className="flex items-center gap-2 hover:text-edge-primary transition-colors">
                             <Mail size={20} />
@@ -82,6 +79,9 @@ export default function Footer() {
                             <span className="text-md font-bold">0728066915</span>
                         </Link>
                     </div>
+                    <p className="text-[10px] font-bold text-edge-charcoal/50 uppercase tracking-widest">
+                        © 2026 EDGEWALK. All Rights Reserved.
+                    </p>
                 </div>
             </div>
         </footer>

@@ -49,8 +49,8 @@ export default async function Home() {
             <Link href="/catalog" className="btn-primary flex items-center gap-3 w-full sm:w-auto justify-center py-5 px-10 text-sm tracking-widest group">
               Shop Now <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link href="/catalog?type=Formal" className="bg-transparent hover:bg-white/5 text-white font-bold py-5 px-10 rounded-edge border border-white/20 transition-all w-full sm:w-auto text-center text-sm tracking-widest uppercase">
-              The Formal Edit
+            <Link href="/about" className="bg-transparent hover:bg-white/5 text-white font-bold py-5 px-10 rounded-edge border border-white/20 transition-all w-full sm:w-auto text-center text-sm tracking-widest uppercase">
+              View Our Story
             </Link>
           </div>
         </div>

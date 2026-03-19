@@ -1,20 +1,23 @@
 "use client";
 import { useAdmin } from "@/context/AdminContext";
 import { useEffect, useState } from "react";
-import { ShoppingBag, Search, ExternalLink } from "lucide-react";
+import { ShoppingBag, Search, ExternalLink, X, Phone, User, Package, Calendar, Loader2, CheckCircle } from "lucide-react";
 
 export default function AdminOrders() {
     const { token, isAuthenticated } = useAdmin();
-    // Always initialize as an empty array [] to prevent .filter errors
     const [orders, setOrders] = useState<any[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);
+
+    // State for the Slide-over Detail View
+    const [selectedOrder, setSelectedOrder] = useState<any>(null);
+    const [isDetailsLoading, setIsDetailsLoading] = useState(false);
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
     useEffect(() => {
         if (isAuthenticated) fetchOrders();
-    }, [isAuthenticated]);
+    }, [isAuthenticated, token]);
 
     const fetchOrders = async () => {
         setLoading(true);
@@ -23,30 +26,64 @@ export default function AdminOrders() {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const data = await res.json();
-
-            // only set orders if data is an array
             if (Array.isArray(data)) {
                 setOrders(data);
             } else {
-                console.error("API did not return an array:", data);
-                setOrders([]); // Fallback to empty array
+                setOrders([]);
             }
         } catch (err) {
             console.error("Order fetch failed", err);
-            setOrders([]); // Fallback on network error
+            setOrders([]);
         } finally {
             setLoading(false);
         }
     };
 
-    // Use Optional Chaining (?.)
+    const handleViewDetails = async (orderId: number) => {
+        setIsDetailsLoading(true);
+        try {
+            const res = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setSelectedOrder(data);
+            }
+        } catch (err) {
+            console.error("Failed to load order details", err);
+        } finally {
+            setIsDetailsLoading(false);
+        }
+    };
+
+    const handleStatusChange = async (orderId: number, newStatus: string) => {
+        try {
+            const res = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (res.ok) {
+                // Update local state for both the list and the open modal
+                setOrders((prev: any[]) => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+                setSelectedOrder((prev: any) => prev ? { ...prev, status: newStatus } : null);
+            }
+        } catch (err) {
+            console.error("Failed to update status", err);
+        }
+    };
+
     const filteredOrders = orders?.filter(o =>
         o.customer_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         o.id?.toString().includes(searchQuery)
     ) || [];
 
     return (
-        <main className="p-8 md:p-12">
+        <main className="p-8 md:p-12 relative">
             <header className="mb-12">
                 <h1 className="font-heading text-4xl font-black text-edge-charcoal uppercase italic leading-none">Orders</h1>
                 <p className="text-edge-charcoal/40 text-[10px] font-black uppercase tracking-widest mt-2">Manage customer transactions</p>
@@ -57,7 +94,7 @@ export default function AdminOrders() {
                 <input
                     type="text"
                     placeholder="Search by Name or Order ID..."
-                    className="w-full bg-edge-base/20 border border-edge-base rounded-edge py-3 pl-12 pr-4 text-sm focus:outline-none focus:border-edge-primary transition-all"
+                    className="w-full bg-edge-base/20 border border-edge-base rounded-edge py-3 pl-12 pr-4 text-sm focus:outline-none focus:border-edge-primary transition-all font-bold"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -69,8 +106,8 @@ export default function AdminOrders() {
                         <tr>
                             <th className="p-4">Order ID</th>
                             <th className="p-4">Customer</th>
+                            <th className="p-4">Status</th>
                             <th className="p-4">Total</th>
-                            <th className="p-4">Date</th>
                             <th className="p-4 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -83,38 +120,143 @@ export default function AdminOrders() {
                             </tr>
                         ) : filteredOrders.length > 0 ? (
                             filteredOrders.map((order) => (
-                                <tr key={order.id} className="hover:bg-edge-base/10 transition-colors">
+                                <tr key={order.id} className="hover:bg-edge-base/5 transition-colors">
                                     <td className="p-4 font-black text-[10px] text-edge-charcoal/40">#{order.id}</td>
                                     <td className="p-4">
                                         <div className="flex flex-col">
-                                            <span className="text-xs font-bold text-edge-charcoal uppercase italic">{order.customer_name}</span>
-                                            <span className="text-[10px] text-edge-charcoal/40 font-medium">{order.phone}</span>
+                                            <span className="text-xs font-bold text-edge-charcoal uppercase italic">{order.customer_name || 'Guest'}</span>
+                                            <span className="text-[10px] text-edge-charcoal/40 font-medium">{order.phone || 'N/A'}</span>
                                         </div>
                                     </td>
-                                    <td className="p-4 text-xs font-black text-edge-primary">KES {Number(order.total_amount).toLocaleString()}</td>
                                     <td className="p-4">
-                                        <span className="text-[10px] font-bold text-edge-charcoal/40 uppercase">
-                                            {new Date(order.createdAt).toLocaleDateString()}
+                                        <span className={`text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-full border ${order.status === 'Delivered' ? 'bg-green-50 border-green-200 text-green-700' :
+                                            order.status === 'Shipped' ? 'bg-blue-50 border-blue-200 text-blue-700' :
+                                                'bg-yellow-50 border-yellow-200 text-yellow-700'
+                                            }`}>
+                                            {order.status}
                                         </span>
                                     </td>
+                                    <td className="p-4 text-xs font-black text-edge-primary">KES {Number(order.total_amount).toLocaleString()}</td>
                                     <td className="p-4 text-right">
-                                        <button className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-edge-secondary hover:text-edge-primary transition-colors">
-                                            View <ExternalLink size={12} />
+                                        <button
+                                            onClick={() => handleViewDetails(order.id)}
+                                            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-edge-secondary hover:text-edge-primary transition-colors disabled:opacity-50"
+                                            disabled={isDetailsLoading}
+                                        >
+                                            {isDetailsLoading && selectedOrder?.id === order.id ? <Loader2 size={12} className="animate-spin" /> : <ExternalLink size={12} />} View
                                         </button>
                                     </td>
                                 </tr>
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={5} className="py-20 text-center">
-                                    <ShoppingBag size={48} className="mx-auto text-edge-charcoal/10 mb-4" />
-                                    <p className="text-xs font-bold text-edge-charcoal/30 uppercase tracking-widest">No orders found.</p>
+                                <td colSpan={5} className="py-20 text-center text-edge-charcoal/20 uppercase font-black tracking-widest text-[10px]">
+                                    No records in ledger
                                 </td>
                             </tr>
                         )}
                     </tbody>
                 </table>
             </div>
+
+            {/* SLIDE-OVER DETAIL MODAL */}
+            {selectedOrder && (
+                <>
+                    <div className="fixed inset-0 bg-edge-charcoal/40 backdrop-blur-sm z-40" onClick={() => setSelectedOrder(null)} />
+                    <div className="fixed right-0 top-0 h-screen w-full max-w-md bg-white z-50 shadow-2xl border-l border-edge-base flex flex-col animate-in slide-in-from-right duration-300">
+
+                        {/* Modal Header */}
+                        <div className="p-6 border-b border-edge-base flex justify-between items-center bg-edge-base/5">
+                            <div>
+                                <h2 className="font-heading text-xl font-black italic uppercase text-edge-charcoal">Fulfillment Details</h2>
+                                <p className="text-[10px] font-black text-edge-charcoal/40 uppercase tracking-widest">Order #{selectedOrder.id}</p>
+                            </div>
+                            <button onClick={() => setSelectedOrder(null)} className="p-2 hover:bg-edge-base rounded-full transition-colors">
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-8 space-y-10">
+
+                            {/* Status Update Section */}
+                            <section>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <CheckCircle size={14} className="text-edge-primary" />
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Fulfillment Status</h3>
+                                </div>
+                                <select
+                                    value={selectedOrder.status}
+                                    onChange={(e) => handleStatusChange(selectedOrder.id, e.target.value)}
+                                    className="w-full bg-edge-base/10 border border-edge-base rounded-edge p-4 text-[10px] font-black uppercase tracking-widest focus:border-edge-primary outline-none transition-all cursor-pointer"
+                                >
+                                    <option value="Pending">Pending</option>
+                                    <option value="Processing">Processing</option>
+                                    <option value="Shipped">Shipped</option>
+                                    <option value="Delivered">Delivered</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </section>
+
+                            {/* Customer Section */}
+                            <section>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <User size={14} className="text-edge-primary" />
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Customer</h3>
+                                </div>
+                                <div className="bg-edge-base/5 p-5 rounded-edge border border-edge-base">
+                                    <p className="font-black text-lg text-edge-charcoal uppercase italic">{selectedOrder.name}</p>
+                                    <div className="flex items-center gap-2 mt-2 text-edge-charcoal/60">
+                                        <Phone size={12} />
+                                        <span className="text-xs font-bold">{selectedOrder.phone_number}</span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Items Section */}
+                            <section>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <Package size={14} className="text-edge-primary" />
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Inventory Breakdown</h3>
+                                </div>
+                                <div className="space-y-3">
+                                    {selectedOrder.items?.map((item: any) => (
+                                        <div key={item.id} className="flex gap-4 p-3 border border-edge-base rounded-edge">
+                                            <div className="w-16 h-16 bg-edge-base/10 rounded overflow-hidden flex-shrink-0">
+                                                <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="text-[10px] font-black uppercase italic text-edge-charcoal leading-tight">{item.name}</p>
+                                                <p className="text-[9px] font-bold text-edge-charcoal/40 uppercase mt-1">
+                                                    Size: {item.size} | Qty: {item.quantity}
+                                                </p>
+                                                <p className="text-[10px] font-black text-edge-primary mt-1">
+                                                    KES {Number(item.price * item.quantity).toLocaleString()}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    <div className="flex justify-between items-center p-4 bg-edge-charcoal text-white rounded-edge mt-6">
+                                        <span className="text-[10px] font-black uppercase tracking-widest">Grand Total</span>
+                                        <span className="font-black italic text-lg">KES {Number(selectedOrder.total_amount).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        {/* WhatsApp Action */}
+                        <div className="p-6 border-t border-edge-base bg-edge-base/5">
+                            <a
+                                href={`https://wa.me/${selectedOrder.phone_number?.replace(/\D/g, '')}?text=Hi ${selectedOrder.name}, I'm following up on your Edgewalk order #${selectedOrder.id}...`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-primary w-full flex items-center justify-center gap-3 py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+                            >
+                                <Phone size={14} /> WhatsApp Customer
+                            </a>
+                        </div>
+                    </div>
+                </>
+            )}
         </main>
     );
 }

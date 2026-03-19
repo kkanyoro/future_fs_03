@@ -17,5 +17,7 @@ router.put('/products/:id', protect, adminController.updateProduct);
 
 // Protected Orders
 router.get('/orders', protect, adminController.getOrders);
+router.get('/orders/:id', protect, adminController.getOrderDetails);
+router.put('/orders/:id/status', protect, adminController.updateOrderStatus);
 
 module.exports = router;

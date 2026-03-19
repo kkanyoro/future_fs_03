@@ -18,11 +18,20 @@ exports.login = async (req, res) => {
 // Get Dashboard Stats
 exports.getStats = async (req, res) => {
     try {
-        const [totalOrders] = await db.query('SELECT COUNT(*) as count, SUM(total_amount) as revenue FROM Orders');
+        const [orderData] = await db.query('SELECT COUNT(*) as count, SUM(total_amount) as revenue FROM Orders');
+        const [userData] = await db.query('SELECT COUNT(*) as count FROM User');
         const [lowStock] = await db.query('SELECT name, stock_count FROM Product WHERE stock_count < 5');
-        res.json({ stats: totalOrders[0], inventoryAlerts: lowStock });
+
+        res.json({
+            stats: {
+                ...orderData[0],
+                walkers: userData[0].count
+            },
+            inventoryAlerts: lowStock
+        });
     } catch (error) {
-        res.status(500).json({ message: "Error fetching stats" });
+        console.error("Dashboard Stats Error:", error.message);
+        res.status(500).json({ message: "Failed to load dashboard metrics." });
     }
 };
 
@@ -54,10 +63,64 @@ exports.deleteProduct = async (req, res) => {
 // Get Orders
 exports.getOrders = async (req, res) => {
     try {
-        const [orders] = await db.query('SELECT * FROM Orders ORDER BY createdAt DESC');
+        // We select the order details PLUS the name and phone from the User table
+        const query = `
+            SELECT 
+                Orders.id, 
+                Orders.total_amount, 
+                Orders.status, 
+                Orders.createdAt,
+                User.name AS customer_name, 
+                User.phone_number AS phone
+            FROM Orders
+            JOIN User ON Orders.user_id = User.id
+            ORDER BY Orders.createdAt DESC
+        `;
+
+        const [orders] = await db.query(query);
+
+        // Return the combined data to the frontend
         res.json(orders);
     } catch (error) {
-        res.status(500).json({ message: "Failed to retrieve ledger." });
+        console.error("SQL Join Error:", error);
+        res.status(500).json({ message: "Failed to retrieve the order ledger." });
+    }
+};
+
+exports.getOrderDetails = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [order] = await db.query(`
+            SELECT Orders.*, User.name, User.phone_number 
+            FROM Orders 
+            JOIN User ON Orders.user_id = User.id 
+            WHERE Orders.id = ?`, [id]);
+
+        if (order.length === 0) return res.status(404).json({ message: "Order not found" });
+
+        const [items] = await db.query(`
+            SELECT OrderItem.*, Product.name, Product.image_url, Product.price
+            FROM OrderItem
+            JOIN Product ON OrderItem.product_id = Product.id
+            WHERE OrderItem.order_id = ?`, [id]);
+
+        res.json({ ...order[0], items });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Error retrieving order details." });
+    }
+};
+
+exports.updateOrderStatus = async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    try {
+        await db.query('UPDATE Orders SET status = ? WHERE id = ?', [status, id]);
+        res.json({ message: "Order status updated successfully." });
+    } catch (error) {
+        console.error("Status Update Error:", error);
+        res.status(500).json({ message: "Failed to update order status." });
     }
 };
 
@@ -79,7 +142,7 @@ exports.updateProduct = async (req, res) => {
     const { name, price, type, image_url, description, stock_count } = req.body;
     try {
         await db.query(
-            'UPDATE products SET name=?, price=?, type=?, image_url=?, description=?, stock_count=? WHERE id=?',
+            'UPDATE Product SET name=?, price=?, type=?, image_url=?, description=?, stock_count=? WHERE id=?',
             [name, price, type, image_url, description, stock_count, id]
         );
         res.json({ message: "Product updated successfully." });

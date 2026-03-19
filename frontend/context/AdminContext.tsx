@@ -19,14 +19,29 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-    // Check for existing token on mount
+    // Check for existing token and validate expiration
     useEffect(() => {
         const savedToken = localStorage.getItem('edgewalk_admin_token');
-        if (savedToken) setToken(savedToken);
+
+        if (savedToken) {
+            try {
+                // Decode the JWT payload to check the expiration date
+                const payload = JSON.parse(atob(savedToken.split('.')[1]));
+                const isExpired = payload.exp * 1000 < Date.now();
+
+                if (!isExpired) {
+                    setToken(savedToken);
+                } else {
+                    localStorage.removeItem('edgewalk_admin_token');
+                }
+            } catch (error) {
+                // If the token is corrupted or tampered with
+                localStorage.removeItem('edgewalk_admin_token');
+            }
+        }
         setIsLoading(false);
     }, []);
 
-    // Login Function
     const login = async (password: string) => {
         const res = await fetch(`${API_URL}/admin/login`, {
             method: 'POST',
@@ -45,7 +60,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    // Logout Function
     const logout = () => {
         localStorage.removeItem('edgewalk_admin_token');
         setToken(null);

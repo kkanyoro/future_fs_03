@@ -10,28 +10,33 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
-            router.push("/admin/login");
+            router.replace("/admin/login"); // Using replace instead of push prevents going back to a dead page
         }
     }, [isLoading, isAuthenticated, router]);
 
+    // Show a loader while checking the token
     if (isLoading) {
         return (
             <div className="h-screen flex items-center justify-center bg-white">
-                <div className="text-[10px] font-black uppercase tracking-[0.5em] animate-pulse">
-                    Verifying Credentials...
+                <div className="text-[10px] font-black uppercase tracking-[0.5em] animate-pulse text-edge-charcoal">
+                    Verifying Terminal Access...
                 </div>
             </div>
         );
     }
 
-    if (!isAuthenticated) return null;
+    // If not authenticated, return null immediately
+    if (!isAuthenticated) {
+        return null;
+    }
 
+    // Only render the dashboard if the token is proven valid
     return (
         <div className="flex min-h-screen bg-white">
             <Sidebar />
-            <div className="flex-1 overflow-x-hidden">
+            <main className="flex-1 overflow-x-hidden">
                 {children}
-            </div>
+            </main>
         </div>
     );
 }

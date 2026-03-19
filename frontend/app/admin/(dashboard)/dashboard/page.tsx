@@ -1,7 +1,7 @@
 "use client";
 import { useAdmin } from "@/context/AdminContext";
 import { useEffect, useState } from "react";
-import { ShoppingBag, TrendingUp, AlertTriangle, Plus } from "lucide-react";
+import { ShoppingBag, TrendingUp, AlertTriangle, Plus, DollarSign, User } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboard() {
@@ -47,17 +47,47 @@ export default function AdminDashboard() {
 
             {/* STATS GRID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                <div className="bg-edge-base/20 border border-edge-base p-8 rounded-edge">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-edge-charcoal/40 mb-2">Total Orders</p>
-                    <p className="text-4xl font-black text-edge-charcoal">{stats?.stats?.count || 0}</p>
+                {/* Total Orders Card */}
+                <div className="bg-edge-base/20 border border-edge-base p-8 rounded-edge relative overflow-hidden group">
+                    <div className="relative z-10">
+                        <div className="flex items-center gap-2 mb-2">
+                            <ShoppingBag size={12} className="text-edge-charcoal/40" />
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Total Orders</p>
+                        </div>
+                        <p className="text-4xl font-black text-edge-charcoal leading-none">
+                            {stats?.stats?.count || 0}
+                        </p>
+                    </div>
+                    {/* Subtle background accent */}
+                    <ShoppingBag size={80} className="absolute -right-4 -bottom-4 text-edge-charcoal/[0.03] -rotate-12 group-hover:rotate-0 transition-transform duration-500" />
                 </div>
-                <div className="bg-edge-base/20 border border-edge-base p-8 rounded-edge">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-edge-charcoal/40 mb-2">Revenue (KES)</p>
-                    <p className="text-4xl font-black text-edge-primary">{(stats?.stats?.revenue || 0).toLocaleString()}</p>
+
+                {/* Revenue Card */}
+                <div className="bg-edge-base/20 border border-edge-base p-8 rounded-edge relative overflow-hidden group">
+                    <div className="relative z-10">
+                        <div className="flex items-center gap-2 mb-2">
+                            <DollarSign size={12} className="text-edge-primary" />
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Revenue (KES)</p>
+                        </div>
+                        <p className="text-4xl font-black text-edge-primary leading-none">
+                            {Number(stats?.stats?.revenue || 0).toLocaleString()}
+                        </p>
+                    </div>
+                    <DollarSign size={80} className="absolute -right-4 -bottom-4 text-edge-primary/[0.05] -rotate-12 group-hover:rotate-0 transition-transform duration-500" />
                 </div>
-                <div className="bg-edge-secondary/10 border border-edge-secondary/20 p-8 rounded-edge">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-edge-secondary mb-2">Active Walkers</p>
-                    <p className="text-4xl font-black text-edge-charcoal">{(stats?.stats?.count || 0) + 12}</p>
+
+                {/* Active Walkers Card */}
+                <div className="bg-edge-secondary/10 border border-edge-secondary/20 p-8 rounded-edge relative overflow-hidden group">
+                    <div className="relative z-10">
+                        <div className="flex items-center gap-2 mb-2">
+                            <User size={12} className="text-edge-secondary" />
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-secondary">Active Walkers</p>
+                        </div>
+                        <p className="text-4xl font-black text-edge-charcoal leading-none">
+                            {stats?.stats?.walkers || 0}
+                        </p>
+                    </div>
+                    <User size={80} className="absolute -right-4 -bottom-4 text-edge-secondary/[0.05] -rotate-12 group-hover:rotate-0 transition-transform duration-500" />
                 </div>
             </div>
 
