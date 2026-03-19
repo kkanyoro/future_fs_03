@@ -47,22 +47,22 @@ export default function AdminInventory() {
         p.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    if (isLoading) return null; // Let the layout or a global loader handle this
+    if (isLoading) return null;
 
     return (
-        <main className="p-8 md:p-12">
-            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 mb-12">
+        <main className="p-4 sm:p-8 md:p-12">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 mb-8 md:mb-12">
                 <div>
                     <h1 className="font-heading text-4xl font-black text-edge-charcoal uppercase italic leading-none">Inventory</h1>
                     <p className="text-edge-charcoal/40 text-[10px] font-black uppercase tracking-widest mt-2">Manage your collection</p>
                 </div>
-                <Link href="/admin/inventory/new" className="btn-primary flex items-center gap-2 px-8 py-4 text-xs tracking-widest">
+                <Link href="/admin/inventory/new" className="btn-primary flex items-center justify-center gap-2 px-8 py-4 text-xs tracking-widest w-full sm:w-auto">
                     <Plus size={16} /> Add New Shoe
                 </Link>
             </header>
 
             {/* Local Search Bar */}
-            <div className="relative mb-8 max-w-md">
+            <div className="relative mb-6 md:mb-8 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-edge-charcoal/30" size={18} />
                 <input
                     type="text"
@@ -73,16 +73,16 @@ export default function AdminInventory() {
                 />
             </div>
 
-            {/* Inventory Table */}
-            <div className="bg-white border border-edge-base rounded-edge overflow-hidden shadow-sm">
-                <table className="w-full text-left border-collapse">
+            {/* Inventory Table with Horizontal Scroll for Mobile */}
+            <div className="bg-white border border-edge-base rounded-edge shadow-sm overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[600px]">
                     <thead className="bg-edge-charcoal text-white text-[10px] font-black uppercase tracking-widest">
                         <tr>
-                            <th className="p-4">Style</th>
-                            <th className="p-4">Type</th>
-                            <th className="p-4">Price</th>
-                            <th className="p-4">Stock</th>
-                            <th className="p-4 text-right">Actions</th>
+                            <th className="p-4 whitespace-nowrap">Style</th>
+                            <th className="p-4 whitespace-nowrap">Type</th>
+                            <th className="p-4 whitespace-nowrap">Price</th>
+                            <th className="p-4 whitespace-nowrap">Stock</th>
+                            <th className="p-4 text-right whitespace-nowrap">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-edge-base">
@@ -90,18 +90,18 @@ export default function AdminInventory() {
                             <tr key={p.id} className="hover:bg-edge-base/10 transition-colors">
                                 <td className="p-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="relative w-10 h-10 rounded-sm bg-edge-base overflow-hidden">
+                                        <div className="relative w-10 h-10 rounded-sm bg-edge-base overflow-hidden flex-shrink-0">
                                             <Image src={p.image_url || '/edgewalk.png'} alt={p.name} fill className="object-cover" />
                                         </div>
-                                        <span className="text-xs font-bold text-edge-charcoal uppercase italic">{p.name}</span>
+                                        <span className="text-xs font-bold text-edge-charcoal uppercase italic whitespace-nowrap">{p.name}</span>
                                     </div>
                                 </td>
                                 <td className="p-4">
-                                    <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-sm text-white ${p.type === 'Sneaker' ? 'bg-edge-primary' : 'bg-edge-secondary'}`}>
+                                    <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-sm text-white whitespace-nowrap ${p.type === 'Sneaker' ? 'bg-edge-primary' : 'bg-edge-secondary'}`}>
                                         {p.type}
                                     </span>
                                 </td>
-                                <td className="p-4 text-xs font-black text-edge-charcoal">KES {p.price.toLocaleString()}</td>
+                                <td className="p-4 text-xs font-black text-edge-charcoal whitespace-nowrap">KES {p.price.toLocaleString()}</td>
                                 <td className="p-4">
                                     <span className={`text-xs font-bold ${p.stock_count < 5 ? 'text-edge-accent' : 'text-edge-charcoal/60'}`}>
                                         {p.stock_count}

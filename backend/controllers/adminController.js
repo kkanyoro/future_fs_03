@@ -37,14 +37,17 @@ exports.getStats = async (req, res) => {
 
 // Create Product
 exports.createProduct = async (req, res) => {
-    const { name, price, type, image_url, description, stock_count } = req.body;
+    // Extract the new fields from req.body
+    const { name, price, type, image_url, description, stock_count, sizes, colors } = req.body;
+
     try {
         await db.query(
-            'INSERT INTO Product (name, price, type, image_url, description, stock_count) VALUES (?, ?, ?, ?, ?, ?)',
-            [name, price, type, image_url, description, stock_count]
+            'INSERT INTO Product (name, price, type, image_url, description, stock_count, sizes, colors) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [name, price, type, image_url, description, stock_count, sizes, colors]
         );
         res.status(201).json({ message: "Product drop successful." });
     } catch (error) {
+        console.error("Create Product Error:", error);
         res.status(500).json({ message: "Database insertion failed." });
     }
 };
@@ -136,17 +139,19 @@ exports.getProductById = async (req, res) => {
     }
 };
 
-// Update existing product
+// Update Product
 exports.updateProduct = async (req, res) => {
     const { id } = req.params;
-    const { name, price, type, image_url, description, stock_count } = req.body;
+    const { name, price, type, image_url, description, stock_count, sizes, colors } = req.body;
+
     try {
         await db.query(
-            'UPDATE Product SET name=?, price=?, type=?, image_url=?, description=?, stock_count=? WHERE id=?',
-            [name, price, type, image_url, description, stock_count, id]
+            'UPDATE Product SET name = ?, price = ?, type = ?, image_url = ?, description = ?, stock_count = ?, sizes = ?, colors = ? WHERE id = ?',
+            [name, price, type, image_url, description, stock_count, sizes, colors, id]
         );
-        res.json({ message: "Product updated successfully." });
+        res.json({ message: "Style updated successfully." });
     } catch (error) {
-        res.status(500).json({ message: "Update failed." });
+        console.error("Update Product Error:", error);
+        res.status(500).json({ message: "Database update failed." });
     }
 };

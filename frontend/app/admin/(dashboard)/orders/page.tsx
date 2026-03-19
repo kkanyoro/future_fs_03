@@ -9,7 +9,6 @@ export default function AdminOrders() {
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);
 
-    // State for the Slide-over Detail View
     const [selectedOrder, setSelectedOrder] = useState<any>(null);
     const [isDetailsLoading, setIsDetailsLoading] = useState(false);
 
@@ -68,7 +67,6 @@ export default function AdminOrders() {
             });
 
             if (res.ok) {
-                // Update local state for both the list and the open modal
                 setOrders((prev: any[]) => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
                 setSelectedOrder((prev: any) => prev ? { ...prev, status: newStatus } : null);
             }
@@ -83,13 +81,13 @@ export default function AdminOrders() {
     ) || [];
 
     return (
-        <main className="p-8 md:p-12 relative">
-            <header className="mb-12">
+        <main className="p-4 sm:p-8 md:p-12 relative">
+            <header className="mb-8 md:mb-12">
                 <h1 className="font-heading text-4xl font-black text-edge-charcoal uppercase italic leading-none">Orders</h1>
                 <p className="text-edge-charcoal/40 text-[10px] font-black uppercase tracking-widest mt-2">Manage customer transactions</p>
             </header>
 
-            <div className="relative mb-8 max-w-md">
+            <div className="relative mb-6 md:mb-8 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-edge-charcoal/30" size={18} />
                 <input
                     type="text"
@@ -100,15 +98,16 @@ export default function AdminOrders() {
                 />
             </div>
 
-            <div className="bg-white border border-edge-base rounded-edge overflow-hidden shadow-sm">
-                <table className="w-full text-left border-collapse">
+            {/* Orders Table with Horizontal Scroll for Mobile */}
+            <div className="bg-white border border-edge-base rounded-edge shadow-sm overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[700px]">
                     <thead className="bg-edge-charcoal text-white text-[10px] font-black uppercase tracking-widest">
                         <tr>
-                            <th className="p-4">Order ID</th>
-                            <th className="p-4">Customer</th>
-                            <th className="p-4">Status</th>
-                            <th className="p-4">Total</th>
-                            <th className="p-4 text-right">Actions</th>
+                            <th className="p-4 whitespace-nowrap">Order ID</th>
+                            <th className="p-4 whitespace-nowrap">Customer</th>
+                            <th className="p-4 whitespace-nowrap">Status</th>
+                            <th className="p-4 whitespace-nowrap">Total</th>
+                            <th className="p-4 text-right whitespace-nowrap">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-edge-base">
@@ -124,23 +123,23 @@ export default function AdminOrders() {
                                     <td className="p-4 font-black text-[10px] text-edge-charcoal/40">#{order.id}</td>
                                     <td className="p-4">
                                         <div className="flex flex-col">
-                                            <span className="text-xs font-bold text-edge-charcoal uppercase italic">{order.customer_name || 'Guest'}</span>
-                                            <span className="text-[10px] text-edge-charcoal/40 font-medium">{order.phone || 'N/A'}</span>
+                                            <span className="text-xs font-bold text-edge-charcoal uppercase italic whitespace-nowrap">{order.customer_name || 'Guest'}</span>
+                                            <span className="text-[10px] text-edge-charcoal/40 font-medium whitespace-nowrap">{order.phone || 'N/A'}</span>
                                         </div>
                                     </td>
                                     <td className="p-4">
-                                        <span className={`text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-full border ${order.status === 'Delivered' ? 'bg-green-50 border-green-200 text-green-700' :
-                                            order.status === 'Shipped' ? 'bg-blue-50 border-blue-200 text-blue-700' :
-                                                'bg-yellow-50 border-yellow-200 text-yellow-700'
+                                        <span className={`text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-full border whitespace-nowrap ${order.status === 'Delivered' ? 'bg-green-50 border-green-200 text-green-700' :
+                                                order.status === 'Shipped' ? 'bg-blue-50 border-blue-200 text-blue-700' :
+                                                    'bg-yellow-50 border-yellow-200 text-yellow-700'
                                             }`}>
                                             {order.status}
                                         </span>
                                     </td>
-                                    <td className="p-4 text-xs font-black text-edge-primary">KES {Number(order.total_amount).toLocaleString()}</td>
+                                    <td className="p-4 text-xs font-black text-edge-primary whitespace-nowrap">KES {Number(order.total_amount).toLocaleString()}</td>
                                     <td className="p-4 text-right">
                                         <button
                                             onClick={() => handleViewDetails(order.id)}
-                                            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-edge-secondary hover:text-edge-primary transition-colors disabled:opacity-50"
+                                            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-edge-secondary hover:text-edge-primary transition-colors disabled:opacity-50 whitespace-nowrap"
                                             disabled={isDetailsLoading}
                                         >
                                             {isDetailsLoading && selectedOrder?.id === order.id ? <Loader2 size={12} className="animate-spin" /> : <ExternalLink size={12} />} View
@@ -163,10 +162,9 @@ export default function AdminOrders() {
             {selectedOrder && (
                 <>
                     <div className="fixed inset-0 bg-edge-charcoal/40 backdrop-blur-sm z-40" onClick={() => setSelectedOrder(null)} />
-                    <div className="fixed right-0 top-0 h-screen w-full max-w-md bg-white z-50 shadow-2xl border-l border-edge-base flex flex-col animate-in slide-in-from-right duration-300">
+                    <div className="fixed right-0 top-0 h-screen w-full sm:w-[400px] max-w-full bg-white z-50 shadow-2xl border-l border-edge-base flex flex-col animate-in slide-in-from-right duration-300">
 
-                        {/* Modal Header */}
-                        <div className="p-6 border-b border-edge-base flex justify-between items-center bg-edge-base/5">
+                        <div className="p-4 sm:p-6 border-b border-edge-base flex justify-between items-center bg-edge-base/5">
                             <div>
                                 <h2 className="font-heading text-xl font-black italic uppercase text-edge-charcoal">Fulfillment Details</h2>
                                 <p className="text-[10px] font-black text-edge-charcoal/40 uppercase tracking-widest">Order #{selectedOrder.id}</p>
@@ -176,9 +174,8 @@ export default function AdminOrders() {
                             </button>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-8 space-y-10">
-
-                            {/* Status Update Section */}
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8">
+                            {/* Sections remain unchanged, full mobile width handles them naturally */}
                             <section>
                                 <div className="flex items-center gap-2 mb-4">
                                     <CheckCircle size={14} className="text-edge-primary" />
@@ -197,13 +194,12 @@ export default function AdminOrders() {
                                 </select>
                             </section>
 
-                            {/* Customer Section */}
                             <section>
                                 <div className="flex items-center gap-2 mb-4">
                                     <User size={14} className="text-edge-primary" />
                                     <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-edge-charcoal/40">Customer</h3>
                                 </div>
-                                <div className="bg-edge-base/5 p-5 rounded-edge border border-edge-base">
+                                <div className="bg-edge-base/5 p-4 sm:p-5 rounded-edge border border-edge-base">
                                     <p className="font-black text-lg text-edge-charcoal uppercase italic">{selectedOrder.name}</p>
                                     <div className="flex items-center gap-2 mt-2 text-edge-charcoal/60">
                                         <Phone size={12} />
@@ -212,7 +208,6 @@ export default function AdminOrders() {
                                 </div>
                             </section>
 
-                            {/* Items Section */}
                             <section>
                                 <div className="flex items-center gap-2 mb-4">
                                     <Package size={14} className="text-edge-primary" />
@@ -243,8 +238,7 @@ export default function AdminOrders() {
                             </section>
                         </div>
 
-                        {/* WhatsApp Action */}
-                        <div className="p-6 border-t border-edge-base bg-edge-base/5">
+                        <div className="p-4 sm:p-6 border-t border-edge-base bg-edge-base/5">
                             <a
                                 href={`https://wa.me/${selectedOrder.phone_number?.replace(/\D/g, '')}?text=Hi ${selectedOrder.name}, I'm following up on your Edgewalk order #${selectedOrder.id}...`}
                                 target="_blank"

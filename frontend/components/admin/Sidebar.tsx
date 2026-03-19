@@ -23,8 +23,8 @@ export default function Sidebar() {
 
     return (
         <>
-            {/* MOBILE TOP BAR */}
-            <div className="md:hidden fixed top-0 left-0 w-full h-16 bg-edge-charcoal text-white flex items-center justify-between px-6 z-40 border-b border-white/5">
+            {/* MOBILE TOP BAR - Pushed to z-[100] to cover the global navbar */}
+            <div className="md:hidden fixed top-0 left-0 w-full h-16 bg-edge-charcoal text-white flex items-center justify-between px-6 z-[100] border-b border-white/5 shadow-md">
                 <Link href="/admin/dashboard" className="font-heading text-xl font-black italic uppercase text-edge-primary">
                     Edgewalk
                 </Link>
@@ -36,17 +36,17 @@ export default function Sidebar() {
                 </button>
             </div>
 
-            {/* MOBILE OVERLAY */}
+            {/* MOBILE OVERLAY - Pushed to z-[105] */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-edge-charcoal/80 backdrop-blur-sm z-40 md:hidden transition-opacity"
+                    className="fixed inset-0 bg-edge-charcoal/80 backdrop-blur-sm z-[105] md:hidden transition-opacity"
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
-            {/* SIDEBAR (Desktop & Mobile Slide-over) */}
+            {/* SIDEBAR - Pushed to z-[110] so it slides over EVERYTHING */}
             <aside
-                className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-edge-charcoal text-white flex flex-col p-6 border-r border-white/5 z-50 transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+                className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-edge-charcoal text-white flex flex-col p-6 border-r border-white/5 z-[110] transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
                     }`}
             >
                 {/* Brand Section */}
