@@ -10,7 +10,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
-            router.replace("/admin/login"); // Using replace instead of push prevents going back to a dead page
+            router.replace("/admin/login");
         }
     }, [isLoading, isAuthenticated, router]);
 
@@ -34,7 +34,8 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
     return (
         <div className="flex min-h-screen bg-white">
             <Sidebar />
-            <main className="flex-1 overflow-x-hidden">
+            {/* Added pt-16 for mobile to account for the new top navigation bar */}
+            <main className="flex-1 overflow-x-hidden pt-16 md:pt-0">
                 {children}
             </main>
         </div>

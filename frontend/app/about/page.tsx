@@ -27,14 +27,14 @@ export default function AboutPage() {
 
                     {/* CIRCULAR LOGO */}
                     <div className="flex justify-center lg:justify-center items-center order-first lg:order-none">
-                        <div className="relative w-60 h-60 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-edge-base shadow-2xl bg-white p-2 transition-transform hover:scale-105 duration-500">
+                        <div className="relative w-60 h-60 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-edge-base shadow-2xl bg-white p-2 transition-transform duration-500 md:hover:scale-105">
                             {/* Subtle Inner Glow */}
                             <div className="absolute inset-0 bg-edge-primary/5 rounded-full" />
                             <Image
                                 src="/edgewalk.png"
                                 alt="Edge Walk"
                                 fill
-                                className="object-contain p-6 grayscale hover:grayscale-0 transition-all duration-700 relative z-10"
+                                className="object-contain p-6 relative z-10 transition-all duration-700 grayscale-0 md:grayscale md:hover:grayscale-0"
                             />
                         </div>
                     </div>
