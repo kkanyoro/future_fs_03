@@ -1,6 +1,6 @@
-# Edgewalk | High-End E-Commerce Ecosystem
+# Edgewalk
 
-**Edgewalk** is a minimalist, performance-driven e-commerce platform designed for high-end sneakers and formal footwear. Built with a modular architecture, it bridges a sleek Next.js storefront with a robust Node.js administrative command center.
+**Edgewalk** is a performance-driven e-commerce platform designed for high-end sneakers and formal footwear. Built with a modular architecture, it bridges a sleek Next.js storefront with a robust Node.js administrative command center.
 
 ---
 
